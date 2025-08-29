@@ -10,14 +10,14 @@
     "Other"
   ],
   "activationEvents": [
-    "onCommand:rapid-template.helloWorld"
+    "onCommand:rapid-template.selectedTextAsTamplate"
   ],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
       {
-        "command": "rapid-template.helloWorld",
-        "title": "Hello World"
+        "command": "rapid-template.selectedTextAsTamplate",
+        "title": "Use selected text as template"
       }
     ]
   },
