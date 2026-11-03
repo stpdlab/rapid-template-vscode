@@ -1,70 +1,80 @@
-# rapid-template README
+# Rapid Template
 
-This is the README for your extension "rapid-template". After writing up a brief description, we recommend including the following sections.
+Erzeugt Text aus einem **Template** und **CSV-Daten**. Eine der beiden Quellen ist der markierte Text, die andere die Zwischenablage. Für jede CSV-Zeile wird das Template einmal ausgefüllt.
 
-## Features
+## Beispiel
 
-Describe specific features of your extension including screenshots of your extension in action. Image paths are relative to this README file.
+Template (markiert):
 
-For example if there is an image subfolder under your extension project workspace:
+```
+INSERT INTO t (id, name) VALUES ({{id}}, '{{name}}'); -- {{id}}
+```
 
-\!\[feature X\]\(images/feature-x.png\)
+CSV (Zwischenablage, z. B. aus Excel kopiert):
 
-> Tip: Many popular extensions utilize animations. This is an excellent way to show off your extension! We recommend short, focused animations that are easy to follow.
+```
+1;Anna
+2;Bob
+```
 
-## Requirements
+Ergebnis:
 
-If you have any requirements or dependencies, add a section describing those and how to install and configure them.
+```
+INSERT INTO t (id, name) VALUES (1, 'Anna'); -- 1
+INSERT INTO t (id, name) VALUES (2, 'Bob'); -- 2
+```
 
-## Extension Settings
+## Commands
 
-Include if your extension adds any VS Code settings through the `contributes.configuration` extension point.
+Alle Commands stehen in der Befehlspalette (`Ctrl+Shift+P`) unter **Rapid Template**. Zwei Eingabe-Varianten, jeweils mit drei Ausgabezielen:
 
-For example:
+| Eingabe | Ergebnis ersetzt Selektion | Ergebnis in Zwischenablage | Ergebnis in neuem Dokument |
+|---|---|---|---|
+| **Selektion = Template**, Zwischenablage = CSV | `selectionAsTemplate.replace` | `selectionAsTemplate.clipboard` | `selectionAsTemplate.newDocument` |
+| **Selektion = CSV**, Zwischenablage = Template | `selectionAsCsv.replace` | `selectionAsCsv.clipboard` | `selectionAsCsv.newDocument` |
 
-This extension contributes the following settings:
+Das neue Dokument öffnet sich neben dem Editor. Bei mehreren Selektionen (Multi-Cursor) wird nur die erste verwendet.
 
-* `myExtension.enable`: enable/disable this extension
-* `myExtension.thing`: set to `blah` to do something
+## Wie Variablen den CSV-Spalten zugeordnet werden
 
-## Known Issues
+1. **Nur Zahlen:** Sind *alle* Variablen im Template Zahlen, ist die Zahl die Spaltennummer, gezählt ab **1**. `{{2}}` ist die zweite Spalte.
+2. **Kopfzeile** (Setting `csvHasHeader`): Die erste CSV-Zeile wird nicht ausgegeben. Entspricht der Name einer Variable genau einem Spaltentitel, wird diese Spalte verwendet.
+3. **Reihenfolge:** Alle übrigen Variablen nehmen die Spalte, die ihrer Position entspricht. Maßgeblich ist das erste Auftreten im Template: die erste verschiedene Variable nimmt Spalte 1, die zweite Spalte 2 usw.
 
-Calling out known issues can help limit users opening duplicate issues against your extension.
+Kommt eine Variable mehrfach im Template vor, nimmt sie immer dieselbe Spalte.
 
-## Release Notes
+Weitere Regeln:
 
-Users appreciate release notes as you update your extension.
+- Hat eine CSV-Zeile weniger Spalten als gebraucht, bleibt der Wert leer und es erscheint eine Warnung. Überzählige Spalten werden ignoriert.
+- Leere CSV-Zeilen werden übersprungen.
+- Ein Template ohne Variablen, leere CSV-Daten oder eine reine Kopfzeile führen zu einer Fehlermeldung. Nichts wird verändert.
+- Die Werte aus der CSV werden nicht erneut als Template ausgewertet.
+- CSV-Felder dürfen in Anführungszeichen stehen (`"a;b"`, `""` für ein Anführungszeichen).
 
-### 1.0.0
+## Settings
 
-Initial release of ...
+| Setting | Standard | Bedeutung |
+|---|---|---|
+| `rapid-template.variablePrefix` | `{{` | Beginn einer Variable |
+| `rapid-template.variableSuffix` | `}}` | Ende einer Variable |
+| `rapid-template.csvDelimiter` | `auto` | Trennzeichen der CSV. `auto` erkennt Tab, `;` oder `,`. Für Tab `\t` eintragen. |
+| `rapid-template.csvHasHeader` | `false` | Erste CSV-Zeile ist eine Kopfzeile |
+| `rapid-template.copySeparator` | `auto` | Text zwischen den vervielfältigten Templates. `auto` ist ein Zeilenumbruch, oder nichts, wenn das Template selbst mit einem Zeilenumbruch endet. `\n` und `\t` sind erlaubt. |
 
-### 1.0.1
+Die automatische Erkennung des Trennzeichens vergleicht die ersten Zeilen: Ein Trennzeichen, das in jeder Zeile gleich oft vorkommt, gewinnt (Tab vor `;` vor `,`). So werden auch deutsche CSVs mit Dezimalkomma (`1,5;2,5`) richtig gelesen.
 
-Fixed issue #.
+## Entwicklung
 
-### 1.1.0
+```
+npm install
+npm run test:unit   # schnelle Tests der Logik (ohne VS Code)
+npm test            # alle Tests im VS-Code-Host
+```
 
-Added features X, Y, and Z.
+Aufbau:
 
------------------------------------------------------------------------------------------------------------
-## Following extension guidelines
-
-Ensure that you've read through the extensions guidelines and follow the best practices for creating your extension.
-
-* [Extension Guidelines](https://code.visualstudio.com/api/references/extension-guidelines)
-
-## Working with Markdown
-
-**Note:** You can author your README using Visual Studio Code.  Here are some useful editor keyboard shortcuts:
-
-* Split the editor (`Cmd+\` on macOS or `Ctrl+\` on Windows and Linux)
-* Toggle preview (`Shift+CMD+V` on macOS or `Shift+Ctrl+V` on Windows and Linux)
-* Press `Ctrl+Space` (Windows, Linux) or `Cmd+Space` (macOS) to see a list of Markdown snippets
-
-### For more information
-
-* [Visual Studio Code's Markdown Support](http://code.visualstudio.com/docs/languages/markdown)
-* [Markdown Syntax Reference](https://help.github.com/articles/markdown-basics/)
-
-**Enjoy!**
+- `src/core/` enthält die gesamte Logik und kennt `vscode` nicht.
+  - `csv/CsvParser.ts` ist das Interface zum Lesen von CSV. `SimpleCsvParser` ist die mitgelieferte Implementierung. Eine Bibliothek (z. B. papaparse) lässt sich einsetzen, indem man das Interface damit implementiert und die Instanz an `new TextGenerator(parser)` übergibt.
+  - `template/` enthält die Template-Analyse (`parseTemplate`) und die Spaltenzuordnung (`mapColumns`).
+  - `TextGenerator.ts` verbindet alles.
+- `src/editor/` ist die VS-Code-Anbindung: Settings, Selektion und Zwischenablage lesen, Ergebnis schreiben, Commands.

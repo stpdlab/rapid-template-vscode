@@ -1,13 +1,8 @@
 import * as vscode from 'vscode';
-import {selectedTextAsTemplate} from './selectedTextAsTemplate';
+import { registerCommands } from './editor/commands';
 
 export function activate(context: vscode.ExtensionContext) {
-	console.log('Extension "rapid-template" is now active!');
-
-	let disposable = vscode.commands.registerCommand('rapid-template.selectedTextAsTamplate', () => {
-		selectedTextAsTemplate();
-	});
-
-	context.subscriptions.push(disposable);
+	registerCommands(context);
 }
 
+export function deactivate() { }

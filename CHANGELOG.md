@@ -6,11 +6,7 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
-- Initial release
-
-## [1.2.4] - 2025-08-28
-- Added feature X
-- Fixed bug Y
-
-## [1.2.3] - 2025-08-20
-- Previous changes...
+- Selection as template with the clipboard as CSV data, or the other way round
+- Result can replace the selection, go to the clipboard or open in a new document (six commands)
+- Template is repeated for every CSV row; variables are mapped by order, by column number (`{{2}}`) or by header title
+- Settings for variable syntax, CSV delimiter, header row and the separator between repeated templates
