@@ -1,23 +1,23 @@
 # Rapid Template
 
-Erzeugt Text aus einem **Template** und **CSV-Daten**. Eine der beiden Quellen ist der markierte Text, die andere die Zwischenablage. Für jede CSV-Zeile wird das Template einmal ausgefüllt.
+Generate text from a **template** and **CSV data**. One source is the selected text and the other is the clipboard. The template is rendered once for each CSV row.
 
-## Beispiel
+## Example
 
-Template (markiert):
+Selected template:
 
 ```
 INSERT INTO t (id, name) VALUES ({{id}}, '{{name}}'); -- {{id}}
 ```
 
-CSV (Zwischenablage, z. B. aus Excel kopiert):
+CSV in the clipboard:
 
 ```
 1;Anna
 2;Bob
 ```
 
-Ergebnis:
+Result:
 
 ```
 INSERT INTO t (id, name) VALUES (1, 'Anna'); -- 1
@@ -26,55 +26,55 @@ INSERT INTO t (id, name) VALUES (2, 'Bob'); -- 2
 
 ## Commands
 
-Alle Commands stehen in der Befehlspalette (`Ctrl+Shift+P`) unter **Rapid Template**. Zwei Eingabe-Varianten, jeweils mit drei Ausgabezielen:
+All commands are available from the Command Palette (`Ctrl+Shift+P`) under **Rapid Template**, and from the editor context menu under **Rapid-Template**. There are two input modes, each with three output options:
 
-| Eingabe | Ergebnis ersetzt Selektion | Ergebnis in Zwischenablage | Ergebnis in neuem Dokument |
+| Input | Replace selection | Copy result to clipboard | Show result in new document |
 |---|---|---|---|
-| **Selektion = Template**, Zwischenablage = CSV | `selectionAsTemplate.replace` | `selectionAsTemplate.clipboard` | `selectionAsTemplate.newDocument` |
-| **Selektion = CSV**, Zwischenablage = Template | `selectionAsCsv.replace` | `selectionAsCsv.clipboard` | `selectionAsCsv.newDocument` |
+| **Selection = template**, clipboard = CSV | `selectionAsTemplate.replace` | `selectionAsTemplate.clipboard` | `selectionAsTemplate.newDocument` |
+| **Selection = CSV**, clipboard = template | `selectionAsCsv.replace` | `selectionAsCsv.clipboard` | `selectionAsCsv.newDocument` |
 
-Das neue Dokument öffnet sich neben dem Editor. Bei mehreren Selektionen (Multi-Cursor) wird nur die erste verwendet.
+The new document opens beside the editor. With multiple selections (multi-cursor), only the first is used.
 
-## Wie Variablen den CSV-Spalten zugeordnet werden
+## Mapping variables to CSV columns
 
-1. **Nur Zahlen:** Sind *alle* Variablen im Template Zahlen, ist die Zahl die Spaltennummer, gezählt ab **1**. `{{2}}` ist die zweite Spalte.
-2. **Kopfzeile** (Setting `csvHasHeader`): Die erste CSV-Zeile wird nicht ausgegeben. Entspricht der Name einer Variable genau einem Spaltentitel, wird diese Spalte verwendet.
-3. **Reihenfolge:** Alle übrigen Variablen nehmen die Spalte, die ihrer Position entspricht. Maßgeblich ist das erste Auftreten im Template: die erste verschiedene Variable nimmt Spalte 1, die zweite Spalte 2 usw.
+1. **Numeric variables only:** If every template variable is numeric, each number is its 1-based column index. `{{2}}` refers to the second column.
+2. **Header row** (`csvHasHeader` setting): The first CSV row is skipped. A variable whose name exactly matches a column title uses that column.
+3. **Order:** All other variables use columns in order of their first occurrence in the template. The first distinct variable uses column 1, the second uses column 2, and so on.
 
-Kommt eine Variable mehrfach im Template vor, nimmt sie immer dieselbe Spalte.
+A variable used multiple times in the template always uses the same column.
 
-Weitere Regeln:
+Other rules:
 
-- Hat eine CSV-Zeile weniger Spalten als gebraucht, bleibt der Wert leer und es erscheint eine Warnung. Überzählige Spalten werden ignoriert.
-- Leere CSV-Zeilen werden übersprungen.
-- Ein Template ohne Variablen, leere CSV-Daten oder eine reine Kopfzeile führen zu einer Fehlermeldung. Nichts wird verändert.
-- Die Werte aus der CSV werden nicht erneut als Template ausgewertet.
-- CSV-Felder dürfen in Anführungszeichen stehen (`"a;b"`, `""` für ein Anführungszeichen).
+- Missing values for required columns are empty and produce a warning. Extra columns are ignored.
+- Empty CSV rows are skipped.
+- A template without variables, empty CSV data, or a CSV containing only a header produces an error. No text is changed.
+- CSV values are not evaluated as templates.
+- CSV fields may be quoted (`"a;b"`; `""` represents a quote).
 
 ## Settings
 
-| Setting | Standard | Bedeutung |
+| Setting | Default | Description |
 |---|---|---|
-| `rapid-template.variablePrefix` | `{{` | Beginn einer Variable |
-| `rapid-template.variableSuffix` | `}}` | Ende einer Variable |
-| `rapid-template.csvDelimiter` | `auto` | Trennzeichen der CSV. `auto` erkennt Tab, `;` oder `,`. Für Tab `\t` eintragen. |
-| `rapid-template.csvHasHeader` | `false` | Erste CSV-Zeile ist eine Kopfzeile |
-| `rapid-template.copySeparator` | `auto` | Text zwischen den vervielfältigten Templates. `auto` ist ein Zeilenumbruch, oder nichts, wenn das Template selbst mit einem Zeilenumbruch endet. `\n` und `\t` sind erlaubt. |
+| `rapid-template.variablePrefix` | `{{` | Text that starts a template variable. |
+| `rapid-template.variableSuffix` | `}}` | Text that ends a template variable. |
+| `rapid-template.csvDelimiter` | `auto` | CSV delimiter. `auto` detects tab, `;`, or `,`. Enter `\t` for a tab. |
+| `rapid-template.csvHasHeader` | `false` | Treat the first CSV row as a header. |
+| `rapid-template.copySeparator` | `auto` | Text between rendered templates. `auto` uses a line break, or nothing if the template already ends with one. `\n` and `\t` are supported. |
 
-Die automatische Erkennung des Trennzeichens vergleicht die ersten Zeilen: Ein Trennzeichen, das in jeder Zeile gleich oft vorkommt, gewinnt (Tab vor `;` vor `,`). So werden auch deutsche CSVs mit Dezimalkomma (`1,5;2,5`) richtig gelesen.
+Automatic delimiter detection compares the first rows and selects a delimiter that occurs the same number of times in each (tab, then `;`, then `,`). This also handles decimal commas in semicolon-separated data, such as `1,5;2,5`.
 
-## Entwicklung
+## Development
 
-```
+```sh
 npm install
-npm run test:unit   # schnelle Tests der Logik (ohne VS Code)
-npm test            # alle Tests im VS-Code-Host
+npm run test:unit   # Fast logic tests (no VS Code host)
+npm test            # All tests in the VS Code host
 ```
 
-Aufbau:
+Architecture:
 
-- `src/core/` enthält die gesamte Logik und kennt `vscode` nicht.
-  - `csv/CsvParser.ts` ist das Interface zum Lesen von CSV. `SimpleCsvParser` ist die mitgelieferte Implementierung. Eine Bibliothek (z. B. papaparse) lässt sich einsetzen, indem man das Interface damit implementiert und die Instanz an `new TextGenerator(parser)` übergibt.
-  - `template/` enthält die Template-Analyse (`parseTemplate`) und die Spaltenzuordnung (`mapColumns`).
-  - `TextGenerator.ts` verbindet alles.
-- `src/editor/` ist die VS-Code-Anbindung: Settings, Selektion und Zwischenablage lesen, Ergebnis schreiben, Commands.
+- `src/core/` contains the logic and does not depend on VS Code.
+  - `csv/CsvParser.ts` defines the CSV parser interface. `SimpleCsvParser` is the included implementation. Another library can be used by implementing this interface and passing an instance to `new TextGenerator(parser)`.
+  - `template/` contains template parsing (`parseTemplate`) and column mapping (`mapColumns`).
+  - `TextGenerator.ts` connects these pieces.
+- `src/editor/` contains the VS Code integration for settings, reading selections and the clipboard, writing results, and registering commands.

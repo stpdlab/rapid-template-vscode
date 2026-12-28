@@ -23,34 +23,56 @@
       {
         "command": "rapid-template.selectionAsTemplate.replace",
         "category": "Rapid Template",
-        "title": "Selection as Template (Clipboard = CSV): Replace Selection"
+        "title": "Template + Clipboard CSV: Replace Selection"
       },
       {
         "command": "rapid-template.selectionAsTemplate.clipboard",
         "category": "Rapid Template",
-        "title": "Selection as Template (Clipboard = CSV): Copy Result to Clipboard"
+        "title": "Template + Clipboard CSV: Copy Result"
       },
       {
         "command": "rapid-template.selectionAsTemplate.newDocument",
         "category": "Rapid Template",
-        "title": "Selection as Template (Clipboard = CSV): Show Result in New Document"
+        "title": "Template + Clipboard CSV: New Document"
       },
       {
         "command": "rapid-template.selectionAsCsv.replace",
         "category": "Rapid Template",
-        "title": "Selection as CSV (Clipboard = Template): Replace Selection"
+        "title": "CSV + Clipboard Template: Replace Selection"
       },
       {
         "command": "rapid-template.selectionAsCsv.clipboard",
         "category": "Rapid Template",
-        "title": "Selection as CSV (Clipboard = Template): Copy Result to Clipboard"
+        "title": "CSV + Clipboard Template: Copy Result"
       },
       {
         "command": "rapid-template.selectionAsCsv.newDocument",
         "category": "Rapid Template",
-        "title": "Selection as CSV (Clipboard = Template): Show Result in New Document"
+        "title": "CSV + Clipboard Template: New Document"
       }
     ],
+    "submenus": [
+      {
+        "id": "rapid-template.context",
+        "label": "Rapid-Template"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "submenu": "rapid-template.context",
+          "group": "z_commands"
+        }
+      ],
+      "rapid-template.context": [
+        { "command": "rapid-template.selectionAsTemplate.replace", "group": "1_template@1" },
+        { "command": "rapid-template.selectionAsTemplate.clipboard", "group": "1_template@2" },
+        { "command": "rapid-template.selectionAsTemplate.newDocument", "group": "1_template@3" },
+        { "command": "rapid-template.selectionAsCsv.replace", "group": "2_csv@1" },
+        { "command": "rapid-template.selectionAsCsv.clipboard", "group": "2_csv@2" },
+        { "command": "rapid-template.selectionAsCsv.newDocument", "group": "2_csv@3" }
+      ]
+    },
     "configuration": {
       "title": "Rapid Template",
       "properties": {
