@@ -1,0 +1,97 @@
+name: Release VS Code Extension
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  pre_release_check:
+    name: Pre-Release Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install vsce
+        run: npm install -g @vscode/vsce
+
+      - name: Verify version not already published
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "📦 Checking if version $VERSION is already published..."
+          if vsce show <your-publisher>.<your-extension-name> | grep -q "$VERSION"; then
+            echo "❌ Version $VERSION already exists in Marketplace. Aborting."
+            exit 1
+          else
+            echo "✅ Version $VERSION is free to publish."
+          fi
+
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+    needs: pre_release_check
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run tests
+        run: npm test
+
+  publish:
+    name: Publish Extension
+    runs-on: ubuntu-latest
+    needs: [pre_release_check, test]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Install vsce
+        run: npm install -g @vscode/vsce
+
+      - name: Package extension
+        run: vsce package
+
+      - name: Publish to Marketplace
+        run: vsce publish -p ${{ secrets.VSCE_TOKEN }}
+
+      - name: Extract changelog for current version
+        id: changelog
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "Extracting changelog for version $VERSION"
+          # Extrahiere den Abschnitt aus dem Changelog
+          awk "/## \\[$VERSION\\]/ {flag=1; next} /^## \\[/ {flag=0} flag {print}" CHANGELOG.md > RELEASE_BODY.md
+          echo "release_body<<EOF" >> $GITHUB_OUTPUT
+          cat RELEASE_BODY.md >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: "*.vsix"
+          body: ${{ steps.changelog.outputs.release_body }}

@@ -10,24 +10,112 @@
     "Other"
   ],
   "activationEvents": [
-    "onCommand:rapid-template.helloWorld"
+    "onCommand:rapid-template.selectionAsTemplate.replace",
+    "onCommand:rapid-template.selectionAsTemplate.clipboard",
+    "onCommand:rapid-template.selectionAsTemplate.newDocument",
+    "onCommand:rapid-template.selectionAsCsv.replace",
+    "onCommand:rapid-template.selectionAsCsv.clipboard",
+    "onCommand:rapid-template.selectionAsCsv.newDocument"
   ],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
       {
-        "command": "rapid-template.helloWorld",
-        "title": "Hello World"
+        "command": "rapid-template.selectionAsTemplate.replace",
+        "category": "Rapid Template",
+        "title": "Template + Clipboard CSV: Replace Selection"
+      },
+      {
+        "command": "rapid-template.selectionAsTemplate.clipboard",
+        "category": "Rapid Template",
+        "title": "Template + Clipboard CSV: Copy Result"
+      },
+      {
+        "command": "rapid-template.selectionAsTemplate.newDocument",
+        "category": "Rapid Template",
+        "title": "Template + Clipboard CSV: New Document"
+      },
+      {
+        "command": "rapid-template.selectionAsCsv.replace",
+        "category": "Rapid Template",
+        "title": "CSV + Clipboard Template: Replace Selection"
+      },
+      {
+        "command": "rapid-template.selectionAsCsv.clipboard",
+        "category": "Rapid Template",
+        "title": "CSV + Clipboard Template: Copy Result"
+      },
+      {
+        "command": "rapid-template.selectionAsCsv.newDocument",
+        "category": "Rapid Template",
+        "title": "CSV + Clipboard Template: New Document"
       }
-    ]
+    ],
+    "submenus": [
+      {
+        "id": "rapid-template.context",
+        "label": "Rapid-Template"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "submenu": "rapid-template.context",
+          "group": "z_commands"
+        }
+      ],
+      "rapid-template.context": [
+        { "command": "rapid-template.selectionAsTemplate.replace", "group": "1_template@1" },
+        { "command": "rapid-template.selectionAsTemplate.clipboard", "group": "1_template@2" },
+        { "command": "rapid-template.selectionAsTemplate.newDocument", "group": "1_template@3" },
+        { "command": "rapid-template.selectionAsCsv.replace", "group": "2_csv@1" },
+        { "command": "rapid-template.selectionAsCsv.clipboard", "group": "2_csv@2" },
+        { "command": "rapid-template.selectionAsCsv.newDocument", "group": "2_csv@3" }
+      ]
+    },
+    "configuration": {
+      "title": "Rapid Template",
+      "properties": {
+        "rapid-template.variablePrefix": {
+          "type": "string",
+          "default": "{{",
+          "description": "Text that starts a variable in the template, e.g. '{{' for {{name}}."
+        },
+        "rapid-template.variableSuffix": {
+          "type": "string",
+          "default": "}}",
+          "description": "Text that ends a variable in the template, e.g. '}}' for {{name}}."
+        },
+        "rapid-template.csvDelimiter": {
+          "type": "string",
+          "default": "auto",
+          "description": "Field delimiter of the CSV data. 'auto' detects tab, ';' or ',' from the first line. Use \\t for a tab."
+        },
+        "rapid-template.csvHasHeader": {
+          "type": "boolean",
+          "default": false,
+          "description": "The first CSV line contains column titles. It is not rendered, and a variable whose name equals a title uses that column."
+        },
+        "rapid-template.copySeparator": {
+          "type": "string",
+          "default": "auto",
+          "description": "Text between the repeated templates (one per CSV row). 'auto' is a line break, or nothing if the template already ends with one. Use \\n, \\t for line break and tab."
+        }
+      }
+    }
   },
   "scripts": {
+    "check-version": "node scripts/check-version.js",
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "pretest": "npm run compile && npm run lint",
     "lint": "eslint src --ext ts",
-    "test": "node ./out/test/runTest.js"
+    "test": "node ./out/test/runTest.js",
+    "test:unit": "npm run compile && mocha --ui tdd \"out/test/unit/**/*.test.js\"",
+    "publish:patch": "npm run check-version && npm version patch && git push --follow-tags",
+    "publish:minor": "npm run check-version && npm version minor && git push --follow-tags",
+    "publish:major": "npm run check-version && npm version major && git push --follow-tags"
   },
   "devDependencies": {
     "@types/glob": "^7.1.3",
