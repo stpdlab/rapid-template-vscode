@@ -2,6 +2,16 @@
 
 Generate text from a **template** and **CSV data**. One source is the selected text and the other is the clipboard. The template is rendered once for each CSV row.
 
+Rapid Template is useful for repetitive SQL, configuration, code, email, and other text where a CSV row supplies the values. It runs locally in VS Code and has no runtime dependencies.
+
+## Quick start
+
+1. Select the template text in an editor, for example `Hello {{name}}!`.
+2. Copy CSV rows such as `Ada` and `Lin` to the clipboard.
+3. Right-click the selection and choose **Rapid-Template → Template + Clipboard CSV: Replace Selection**.
+
+Use the **CSV + Clipboard Template** commands when the selected text is the CSV and the clipboard contains the template. Choose **Copy Result** or **New Document** to keep the original selection unchanged.
+
 ## Example
 
 Selected template:
@@ -78,3 +88,7 @@ Architecture:
   - `template/` contains template parsing (`parseTemplate`) and column mapping (`mapColumns`).
   - `TextGenerator.ts` connects these pieces.
 - `src/editor/` contains the VS Code integration for settings, reading selections and the clipboard, writing results, and registering commands.
+
+## Marketplace and support
+
+See [CHANGELOG.md](CHANGELOG.md) for release notes. Report bugs or request features through the repository's issue tracker.

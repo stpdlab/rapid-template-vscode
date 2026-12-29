@@ -4,7 +4,7 @@ All notable changes to the "rapid-template" extension will be documented in this
 
 Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how to structure this file.
 
-## [Unreleased]
+## [0.0.1] - 2026-12-28
 
 - Selection as template with the clipboard as CSV data, or the other way round
 - Result can replace the selection, go to the clipboard or open in a new document (six commands)

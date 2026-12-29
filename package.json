@@ -1,8 +1,30 @@
 {
   "name": "rapid-template",
   "displayName": "Rapid Template",
-  "description": "Uses selection as template and clipboard as input values.",
+  "description": "Generate text from a template and clipboard CSV data, in either direction.",
+  "publisher": "Schocktools",
   "version": "0.0.1",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#ea580c",
+    "theme": "dark"
+  },
+  "keywords": [
+    "template",
+    "csv",
+    "text generation",
+    "clipboard",
+    "bulk"
+  ],
+  "homepage": "https://github.com/stpdlab/rapid-template-vscode#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/stpdlab/rapid-template-vscode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/stpdlab/rapid-template-vscode/issues"
+  },
   "engines": {
     "vscode": "^1.55.0"
   },
@@ -65,12 +87,30 @@
         }
       ],
       "rapid-template.context": [
-        { "command": "rapid-template.selectionAsTemplate.replace", "group": "1_template@1" },
-        { "command": "rapid-template.selectionAsTemplate.clipboard", "group": "1_template@2" },
-        { "command": "rapid-template.selectionAsTemplate.newDocument", "group": "1_template@3" },
-        { "command": "rapid-template.selectionAsCsv.replace", "group": "2_csv@1" },
-        { "command": "rapid-template.selectionAsCsv.clipboard", "group": "2_csv@2" },
-        { "command": "rapid-template.selectionAsCsv.newDocument", "group": "2_csv@3" }
+        {
+          "command": "rapid-template.selectionAsTemplate.replace",
+          "group": "1_template@1"
+        },
+        {
+          "command": "rapid-template.selectionAsTemplate.clipboard",
+          "group": "1_template@2"
+        },
+        {
+          "command": "rapid-template.selectionAsTemplate.newDocument",
+          "group": "1_template@3"
+        },
+        {
+          "command": "rapid-template.selectionAsCsv.replace",
+          "group": "2_csv@1"
+        },
+        {
+          "command": "rapid-template.selectionAsCsv.clipboard",
+          "group": "2_csv@2"
+        },
+        {
+          "command": "rapid-template.selectionAsCsv.newDocument",
+          "group": "2_csv@3"
+        }
       ]
     },
     "configuration": {
@@ -120,14 +160,14 @@
   "devDependencies": {
     "@types/glob": "^7.1.3",
     "@types/mocha": "^8.0.4",
-    "@types/node": "^12.11.7",
+    "@types/node": "^22.20.8",
     "@types/vscode": "^1.55.0",
     "@typescript-eslint/eslint-plugin": "^4.14.1",
     "@typescript-eslint/parser": "^4.14.1",
+    "@vscode/test-electron": "^3.1.0",
     "eslint": "^7.19.0",
     "glob": "^7.1.6",
     "mocha": "^8.2.1",
-    "typescript": "^4.1.3",
-    "vscode-test": "^1.5.0"
+    "typescript": "^5.9.3"
   }
 }

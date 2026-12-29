@@ -1,6 +1,6 @@
 import * as path from 'path';
 
-import { runTests } from 'vscode-test';
+import { runTests } from '@vscode/test-electron';
 
 async function main() {
 	try {
@@ -13,7 +13,12 @@ async function main() {
 		const extensionTestsPath = path.resolve(__dirname, './suite/index');
 
 		// Download VS Code, unzip it and run the integration test
-		await runTests({ extensionDevelopmentPath, extensionTestsPath });
+		await runTests({
+			extensionDevelopmentPath,
+			extensionTestsPath,
+			// The legacy win32-archive endpoint returns 404 for current VS Code builds.
+			platform: process.platform === 'win32' ? 'win32-x64-archive' : undefined
+		});
 	} catch (err) {
 		console.error('Failed to run tests');
 		process.exit(1);
