@@ -1,5 +1,7 @@
 # Rapid Template
 
+[View Rapid Template on the Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=Schocktools.rapid-template).
+
 Generate text from a **template** and **CSV data**. One source is the selected text and the other is the clipboard. The template is rendered once for each CSV row.
 
 Rapid Template is useful for repetitive SQL, configuration, code, email, and other text where a CSV row supplies the values. It runs locally in VS Code and has no runtime dependencies.
@@ -10,7 +12,7 @@ Rapid Template is useful for repetitive SQL, configuration, code, email, and oth
 2. Copy CSV rows such as `Ada` and `Lin` to the clipboard.
 3. Right-click the selection and choose **Rapid-Template → Template + Clipboard CSV: Replace Selection**.
 
-Use the **CSV + Clipboard Template** commands when the selected text is the CSV and the clipboard contains the template. Choose **Copy Result** or **New Document** to keep the original selection unchanged.
+Use the **CSV + Clipboard Template** commands when the selected text is the CSV and the clipboard contains the template. Choose **To Clipboard** or **New Document** to keep the original selection unchanged.
 
 ## Example
 
@@ -34,14 +36,46 @@ INSERT INTO t (id, name) VALUES (1, 'Anna'); -- 1
 INSERT INTO t (id, name) VALUES (2, 'Bob'); -- 2
 ```
 
+For example, to generate HTML list items, use this template:
+
+```html
+<li class="{{class}}"><a href="{{url}}">{{name}}</a></li>
+```
+
+Enable the `csvHasHeader` setting and copy this CSV to the clipboard:
+
+```csv
+class,url,name
+external,https://example.com,Example
+docs,https://example.com/docs,Documentation
+support,https://example.com/support,Support
+```
+
+Each row produces a list item with its own CSS class, link URL, and label.
+
+Result:
+
+```html
+<li class="external"><a href="https://example.com">Example</a></li>
+<li class="docs"><a href="https://example.com/docs">Documentation</a></li>
+<li class="support"><a href="https://example.com/support">Support</a></li>
+```
+
 ## Commands
 
-All commands are available from the Command Palette (`Ctrl+Shift+P`) under **Rapid Template**, and from the editor context menu under **Rapid-Template**. There are two input modes, each with three output options:
+All commands are available from the Command Palette (`Ctrl+Shift+P`) under **Rapid Template**, and from the editor context menu under **Rapid-Template**.
 
-| Input | Replace selection | Copy result to clipboard | Show result in new document |
-|---|---|---|---|
-| **Selection = template**, clipboard = CSV | `selectionAsTemplate.replace` | `selectionAsTemplate.clipboard` | `selectionAsTemplate.newDocument` |
-| **Selection = CSV**, clipboard = template | `selectionAsCsv.replace` | `selectionAsCsv.clipboard` | `selectionAsCsv.newDocument` |
+**Selection = template, clipboard = CSV**
+
+- **Replace Selection** — replace the selected template with the generated result.
+- **To Clipboard** — copy the generated result to the clipboard.
+- **New Document** — open the generated result in a new document.
+
+**Selection = CSV, clipboard = template**
+
+- **Replace Selection** — replace the selected CSV with the generated result.
+- **To Clipboard** — copy the generated result to the clipboard.
+- **New Document** — open the generated result in a new document.
 
 The new document opens beside the editor. With multiple selections (multi-cursor), only the first is used.
 
@@ -73,22 +107,6 @@ Other rules:
 
 Automatic delimiter detection compares the first rows and selects a delimiter that occurs the same number of times in each (tab, then `;`, then `,`). This also handles decimal commas in semicolon-separated data, such as `1,5;2,5`.
 
-## Development
-
-```sh
-npm install
-npm run test:unit   # Fast logic tests (no VS Code host)
-npm test            # All tests in the VS Code host
-```
-
-Architecture:
-
-- `src/core/` contains the logic and does not depend on VS Code.
-  - `csv/CsvParser.ts` defines the CSV parser interface. `SimpleCsvParser` is the included implementation. Another library can be used by implementing this interface and passing an instance to `new TextGenerator(parser)`.
-  - `template/` contains template parsing (`parseTemplate`) and column mapping (`mapColumns`).
-  - `TextGenerator.ts` connects these pieces.
-- `src/editor/` contains the VS Code integration for settings, reading selections and the clipboard, writing results, and registering commands.
-
 ## Marketplace and support
 
-See [CHANGELOG.md](CHANGELOG.md) for release notes. Report bugs or request features through the repository's issue tracker.
+[Install Rapid Template from the Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=Schocktools.rapid-template). See [CHANGELOG.md](CHANGELOG.md) for release notes. Report bugs or request features through the repository's issue tracker.

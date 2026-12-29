@@ -3,7 +3,7 @@
   "displayName": "Rapid Template",
   "description": "Generate text from a template and clipboard CSV data, in either direction.",
   "publisher": "Schocktools",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "license": "MIT",
   "icon": "images/icon.png",
   "galleryBanner": {
@@ -50,7 +50,7 @@
       {
         "command": "rapid-template.selectionAsTemplate.clipboard",
         "category": "Rapid Template",
-        "title": "Template + Clipboard CSV: Copy Result"
+        "title": "Template + Clipboard CSV: To Clipboard"
       },
       {
         "command": "rapid-template.selectionAsTemplate.newDocument",
@@ -65,7 +65,7 @@
       {
         "command": "rapid-template.selectionAsCsv.clipboard",
         "category": "Rapid Template",
-        "title": "CSV + Clipboard Template: Copy Result"
+        "title": "CSV + Clipboard Template: To Clipboard"
       },
       {
         "command": "rapid-template.selectionAsCsv.newDocument",
